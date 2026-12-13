@@ -99,9 +99,3 @@ Instrukcja `throw` wewnątrz funkcji `async` powoduje odrzucenie jej obietnicy. 
 1. Co otrzymasz po wywołaniu `readCaption({ alt: "Mak" })`, a co po użyciu `await` przed tym samym wywołaniem wewnątrz funkcji asynchronicznej?
 2. W przykładzie z trzema komunikatami wynik jest gotowy od razu. Dlaczego komunikat 2 nadal pojawia się przed komunikatem 3?
 3. Którą instrukcję w bloku `try` program pominie po odrzuceniu obietnicy? Gdzie wznowi wykonanie?
-
-## 7. Notatka do zeszytu
-
-Funkcja oznaczona `async` zwraca obietnicę. Przy `await` funkcja oddaje sterowanie, a po spełnieniu obietnicy wznawia pracę z jej wynikiem. Odrzucenie obietnicy można obsłużyć przez `try/catch`.
-
-W [lekcji 14 o galerii](14_React_Hooki_useEffect_Fetch_API_async_await.md) te same zasady służą do pobrania odpowiedzi serwera i odczytania tablicy zdjęć.
