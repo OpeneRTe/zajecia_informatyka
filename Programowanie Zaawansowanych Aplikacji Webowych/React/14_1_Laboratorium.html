@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galeria • Laboratorium JavaScript</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1180px;background:#f4f4ef;color:#162f38;font:17px/1.5 system-ui}header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}b,small{color:#00675e;font-weight:700}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.03em}main{display:grid;grid-template-columns:1.35fr 1fr;gap:24px}section{min-width:0}button,textarea{font:inherit;border:1px solid #b5c7c6;background:white;color:inherit;border-radius:8px;padding:8px 14px}button{cursor:pointer;font-weight:600}button:hover{border-color:#00675e}button[aria-current=true],#next{background:#00675e;color:white}button:disabled{opacity:.55;cursor:default}pre{margin:0;background:#112c37;color:#eef6fa;border-radius:16px;padding:20px 12px;overflow:auto;font:15px/1.6 Consolas,monospace}i{color:#8eafb9;display:inline-block;width:3em;text-align:center;font-style:normal;user-select:none}mark{color:#ffcb80;background:none}textarea{width:100%;margin:6px 0 12px;resize:vertical}article{padding:18px;background:white;border-radius:14px;margin-top:16px}ol{font:16px/1.7 Consolas,monospace;margin:8px 0}li:last-child{background:#dbf5e9}p{margin-top:0}#note{font-size:15px;color:#425960} @media(max-width:850px){main{grid-template-columns:1fr}pre{font-size:14px}}
+</style>
+<header><b>JS &nbsp; / &nbsp; GALERIA ZDJĘĆ</b><nav aria-label="Wybór zadania"></nav></header>
+<h1></h1>
+<main><section><pre></pre></section><section>
+<p id="note"></p><p id="question"></p>
+<label for="guess"><b>Twoja prognoza i uzasadnienie</b></label>
+<textarea id="guess" rows="4" placeholder="Zapisz kolejność, zanim odsłonisz wynik."></textarea>
+<div class="row"><button id="next">Odsłoń komunikat</button><button id="all">Pokaż całość</button><button id="reset">Od początku</button></div>
+<article><b>Konsola</b><ol aria-live="polite"></ol><span id="state"></span></article>
+<p><small>Program wykonuje się w tle. Przyciski odsłaniają zapis, bez zatrzymywania kodu. Odpowiedzi pozostają w tej karcie do odświeżenia.</small></p>
+</section></main>
+<script>
+const tasks=[{"title":"Czy gotowy wynik może poczekać?","code":"async function podpis() {\n  console.log(\"B\");\n  return \"Mak\";\n}\n\nasync function pokaz() {\n  console.log(\"A\");\n  const nazwa = await podpis();\n  console.log(\"C\", nazwa);\n}\n\npokaz();\nconsole.log(\"D\");","q":"Która funkcja wykonuje się w chwili wypisania B? Gdzie wraca sterowanie, zanim pojawi się C?"},{"title":"Dwa zdjęcia, jedna konsola","code":"async function miniatura(nazwa) {\n  console.log(\"Start\", nazwa);\n  await Promise.resolve();\n  console.log(\"Gotowe\", nazwa);\n}\n\nasync function galeria() {\n  miniatura(\"Mak\");\n  miniatura(\"Las\");\n  console.log(\"Po wywołaniach\");\n}\n\ngaleria();\nconsole.log(\"Ekran\");","q":"W którym momencie obie funkcje miniatura czekają na wznowienie? Czy kolejność kończenia byłaby pewna przy dwóch niezależnych żądaniach sieciowych?"},{"title":"Co zmienią dwa dodatkowe await?","code":"async function miniatura(nazwa) {\n  console.log(\"Start\", nazwa);\n  await Promise.resolve();\n  console.log(\"Gotowe\", nazwa);\n}\n\nasync function galeria() {\n  await miniatura(\"Mak\");\n  await miniatura(\"Las\");\n  console.log(\"Po wywołaniach\");\n}\n\ngaleria();\nconsole.log(\"Ekran\");","q":"Porównaj z zadaniem 2. Który komunikat z wnętrza galerii przesunął się za obie miniatury? Dlaczego Ekran nadal pojawia się tak wcześnie?"},{"title":"Kto zmienił licznik?","code":"let pobrania = 35;\n\nasync function zapisz() {\n  const przed = pobrania;\n  console.log(\"Odczyt\", przed);\n  await Promise.resolve();\n  pobrania = przed + 1;\n  console.log(\"Zapis\", pobrania);\n}\n\nzapisz();\nzapisz();\nconsole.log(\"Teraz\", pobrania);","q":"Zapisz osobno wartość przed dla każdego wywołania. Dlaczego dwa kliknięcia mogą dać tylko jeden przyrost? Zmień jedną linię tak, by końcowy licznik wynosił 37."},{"title":"Błąd w środku galerii","code":"async function podpis(tekst) {\n  console.log(\"B\");\n  if (!tekst) throw new Error(\"Brak podpisu\");\n  return tekst;\n}\n\nasync function pokaz() {\n  try {\n    console.log(\"A\");\n    const wynik = await podpis(\"\");\n    console.log(\"C\", wynik);\n  } catch (blad) {\n    console.log(\"D\", blad.message);\n  } finally {\n    console.log(\"E\");\n  }\n  console.log(\"F\");\n}\n\npokaz();\nconsole.log(\"G\");","q":"Która litera zniknie? Czy D pojawi się przed G? Rozpisz też wariant z podpis(\"Mak\"). Blok finally wykonuje się zarówno po sukcesie, jak i po błędzie."},{"title":"Kiedy znamy liczbę zdjęć?","code":"const url = 'data:application/json,' +\n  encodeURIComponent('[{\"alt\":\"Mak\"},{\"alt\":\"Las\"}]');\n\nasync function wczytaj() {\n  try {\n    console.log(\"A\");\n    const odp = await fetch(url);\n    console.log(\"B\", odp.status);\n    if (!odp.ok) throw new Error(\"HTTP \" + odp.status);\n    const dane = await odp.json();\n    console.log(\"C\", dane.length);\n    console.log(\"D\", dane[0].alt);\n  } catch (blad) {\n    console.log(\"E\", blad.name);\n  } finally {\n    console.log(\"F\");\n  }\n}\n\nwczytaj();\nconsole.log(\"G\");","q":"Który komunikat potwierdza uzyskanie odpowiedzi, a który odczyt tablicy? Ile razy wywołano fetch? Wyjaśnij położenie G."},{"title":"Zaginione await","code":"const url = 'data:application/json,' +\n  encodeURIComponent('[{\"alt\":\"Mak\"},{\"alt\":\"Las\"}]');\n\nasync function wczytaj() {\n  try {\n    console.log(\"A\");\n    const odp = await fetch(url);\n    console.log(\"B\", odp.status);\n    if (!odp.ok) throw new Error(\"HTTP \" + odp.status);\n    const dane = odp.json();\n    console.log(\"C\", dane.length);\n    console.log(\"D\", dane[0].alt);\n  } catch (blad) {\n    console.log(\"E\", blad.name);\n  } finally {\n    console.log(\"F\");\n  }\n}\n\nwczytaj();\nconsole.log(\"G\");","q":"Znajdź różnicę względem zadania 6. Co przechowuje dane? Czy odczyt długości i odczyt podpisu zakończą się tak samo? Wskaż miejsce błędu i napraw kod."},{"title":"Status 200 i błąd","code":"const url = 'data:application/json,' +\n  encodeURIComponent('[{\"alt\":\"Mak\"},]');\n\nasync function wczytaj() {\n  try {\n    console.log(\"A\");\n    const odp = await fetch(url);\n    console.log(\"B\", odp.status);\n    if (!odp.ok) throw new Error(\"HTTP \" + odp.status);\n    const dane = await odp.json();\n    console.log(\"C\", dane.length);\n    console.log(\"D\", dane[0].alt);\n  } catch (blad) {\n    console.log(\"E\", blad.name);\n  } finally {\n    console.log(\"F\");\n  }\n}\n\nwczytaj();\nconsole.log(\"G\");","q":"Porównaj treść z zadaniem 6. Które await zgłosi błąd? Czy sprawdzenie odp.ok wystarczy? Napraw dane, zachowując jedno zdjęcie."},{"title":"Czy 404 uruchamia catch?","code":"async function odpowiedzTestowa() {\n  return new Response(\"[]\", { status: 404 });\n}\n\nasync function wczytaj() {\n  try {\n    const odp = await odpowiedzTestowa();\n    console.log(\"A\", odp.status, odp.ok);\n    if (!odp.ok) throw new Error(\"HTTP \" + odp.status);\n    const dane = await odp.json();\n    console.log(\"B\", dane.length);\n  } catch (blad) {\n    console.log(\"C\", blad.message);\n  } finally {\n    console.log(\"D\");\n  }\n}\n\nwczytaj();\nconsole.log(\"E\");","q":"Która instrukcja kieruje wykonanie do catch? Przewidź wynik po usunięciu całej linii z if. Jak użytkownik mógłby wtedy błędnie zinterpretować pustą tablicę?"}];
+const programs=[
+(console)=>{
+async function podpis() {
+  console.log("B");
+  return "Mak";
+}
+
+async function pokaz() {
+  console.log("A");
+  const nazwa = await podpis();
+  console.log("C", nazwa);
+}
+
+pokaz();
+console.log("D");
+},
+(console)=>{
+async function miniatura(nazwa) {
+  console.log("Start", nazwa);
+  await Promise.resolve();
+  console.log("Gotowe", nazwa);
+}
+
+async function galeria() {
+  miniatura("Mak");
+  miniatura("Las");
+  console.log("Po wywołaniach");
+}
+
+galeria();
+console.log("Ekran");
+},
+(console)=>{
+async function miniatura(nazwa) {
+  console.log("Start", nazwa);
+  await Promise.resolve();
+  console.log("Gotowe", nazwa);
+}
+
+async function galeria() {
+  await miniatura("Mak");
+  await miniatura("Las");
+  console.log("Po wywołaniach");
+}
+
+galeria();
+console.log("Ekran");
+},
+(console)=>{
+let pobrania = 35;
+
+async function zapisz() {
+  const przed = pobrania;
+  console.log("Odczyt", przed);
+  await Promise.resolve();
+  pobrania = przed + 1;
+  console.log("Zapis", pobrania);
+}
+
+zapisz();
+zapisz();
+console.log("Teraz", pobrania);
+},
+(console)=>{
+async function podpis(tekst) {
+  console.log("B");
+  if (!tekst) throw new Error("Brak podpisu");
+  return tekst;
+}
+
+async function pokaz() {
+  try {
+    console.log("A");
+    const wynik = await podpis("");
+    console.log("C", wynik);
+  } catch (blad) {
+    console.log("D", blad.message);
+  } finally {
+    console.log("E");
+  }
+  console.log("F");
+}
+
+pokaz();
+console.log("G");
+},
+(console)=>{
+const url = 'data:application/json,' +
+  encodeURIComponent('[{"alt":"Mak"},{"alt":"Las"}]');
+
+async function wczytaj() {
+  try {
+    console.log("A");
+    const odp = await fetch(url);
+    console.log("B", odp.status);
+    if (!odp.ok) throw new Error("HTTP " + odp.status);
+    const dane = await odp.json();
+    console.log("C", dane.length);
+    console.log("D", dane[0].alt);
+  } catch (blad) {
+    console.log("E", blad.name);
+  } finally {
+    console.log("F");
+  }
+}
+
+wczytaj();
+console.log("G");
+},
+(console)=>{
+const url = 'data:application/json,' +
+  encodeURIComponent('[{"alt":"Mak"},{"alt":"Las"}]');
+
+async function wczytaj() {
+  try {
+    console.log("A");
+    const odp = await fetch(url);
+    console.log("B", odp.status);
+    if (!odp.ok) throw new Error("HTTP " + odp.status);
+    const dane = odp.json();
+    console.log("C", dane.length);
+    console.log("D", dane[0].alt);
+  } catch (blad) {
+    console.log("E", blad.name);
+  } finally {
+    console.log("F");
+  }
+}
+
+wczytaj();
+console.log("G");
+},
+(console)=>{
+const url = 'data:application/json,' +
+  encodeURIComponent('[{"alt":"Mak"},]');
+
+async function wczytaj() {
+  try {
+    console.log("A");
+    const odp = await fetch(url);
+    console.log("B", odp.status);
+    if (!odp.ok) throw new Error("HTTP " + odp.status);
+    const dane = await odp.json();
+    console.log("C", dane.length);
+    console.log("D", dane[0].alt);
+  } catch (blad) {
+    console.log("E", blad.name);
+  } finally {
+    console.log("F");
+  }
+}
+
+wczytaj();
+console.log("G");
+},
+(console)=>{
+async function odpowiedzTestowa() {
+  return new Response("[]", { status: 404 });
+}
+
+async function wczytaj() {
+  try {
+    const odp = await odpowiedzTestowa();
+    console.log("A", odp.status, odp.ok);
+    if (!odp.ok) throw new Error("HTTP " + odp.status);
+    const dane = await odp.json();
+    console.log("B", dane.length);
+  } catch (blad) {
+    console.log("C", blad.message);
+  } finally {
+    console.log("D");
+  }
+}
+
+wczytaj();
+console.log("E");
+}
+];
+const el=s=>document.querySelector(s);
+let current, logs, limit;
+function render(){
+  const view=el("ol");
+  view.replaceChildren();
+  for(const line of logs.slice(0,limit)){
+    const li=document.createElement("li");
+    li.textContent=line;
+    view.append(li);
+  }
+  el("#state").textContent=limit===0?"Wynik ukryty":limit>=logs.length?"Koniec zapisu":"…";
+  el("#next").disabled=el("#all").disabled=limit>=logs.length;
+}
+function choose(i){
+  if(current!==undefined) tasks[current].answer=el("#guess").value;
+  current=i;
+  const task=tasks[i];
+  el("#guess").value=task.answer||"";
+  el("h1").textContent=(i+1)+". "+task.title;
+  el("#question").textContent=task.q;
+  el("#note").textContent=i>=5?"W zadaniach 6–8 adres data: zawiera treść odpowiedzi. Przeglądarka wykonuje prawdziwe fetch() bez połączenia z serwerem. encodeURIComponent koduje tekst do umieszczenia w adresie. W zadaniu 9 funkcja testowa tworzy obiekt Response ze statusem 404, żeby każdy otrzymał ten sam wynik.":"Wskaż, która funkcja czeka przy każdym await. Promise.resolve() tworzy już spełnioną obietnicę.";
+  document.querySelectorAll("nav button").forEach((b,j)=>b.setAttribute("aria-current",String(i===j)));
+  el("pre").innerHTML=task.code.split("\n").map((line,j)=>"<i>"+(j+1)+"</i>"+line.replaceAll("&","&amp;").replaceAll("<","&lt;").replace(/\b(await|async|throw|return|catch|finally)\b/g,"<mark>$1</mark>")).join("\n");
+  limit=0;
+  const buffer=logs=[];
+  programs[i]({log(...args){
+    buffer.push(args.map(String).join(" "));
+    if(logs===buffer) render();
+  }});
+  render();
+}
+tasks.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.textContent=i+1;
+  b.title=t.title;
+  b.onclick=()=>choose(i);
+  el("nav").append(b);
+});
+el("#next").onclick=()=>{limit++;render()};
+el("#all").onclick=()=>{limit=Infinity;render()};
+el("#reset").onclick=()=>choose(current);
+choose(0);
+</script></html>

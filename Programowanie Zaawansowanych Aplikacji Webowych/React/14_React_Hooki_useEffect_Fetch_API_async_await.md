@@ -1,6 +1,6 @@
 # React — hooki i pobieranie danych galerii. Fetch API, async/await i useEffect
 
-**Czas: 45 minut.** Lekcja teoretyczna dla klasy 4P. Kontynuacja galerii z checkboxami z lekcji 13.
+**Czas: 45 minut.** Lekcja teoretyczna. Kontynuacja galerii z checkboxami z lekcji 13.
 
 ## 1. Cel lekcji
 
@@ -108,6 +108,8 @@ if (photos.length === 0) return <p>Galeria jest pusta.</p>;
 ```
 
 **Przykład z makiem.** Początkowo użytkownik widzi „Ładowanie galerii…”. Serwer odpowiada tablicą z punktu 2. Po zapisaniu danych React ponownie renderuje komponent. Przy włączonej kategorii Kwiaty znane już `filter()` i `map()` pozwalają wyświetlić mak z licznikiem 35. Po wyłączeniu tej kategorii mak znika z widoku, ale nadal znajduje się w `photos`.
+
+**Przećwicz w React.** W [tutorialu 14.3](14_3_React_Fetch_Spinner_Bootstrap.md) zastąpisz tekst ładowania spinnerem Bootstrapa i sprawdzisz, co stanie się po opóźnionej odpowiedzi z publicznego API.
 
 ## 7. Pytania do analizy
 
